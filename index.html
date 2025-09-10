@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pandas Tutorial</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+            --success-color: #2ecc71;
+            --warning-color: #f39c12;
+            --info-color: #9b59b6;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark-color);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.8;
+        }
+        
+        .slide-container {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            margin: 30px 0;
+            display: none;
+        }
+        
+        .slide-container.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .slide-title {
+            color: var(--secondary-color);
+            font-size: 2rem;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--secondary-color);
+            padding-bottom: 10px;
+        }
+        
+        .slide-content {
+            font-size: 1.1rem;
+        }
+        
+        .slide-content h3 {
+            color: var(--primary-color);
+            margin: 20px 0 10px;
+            font-size: 1.5rem;
+        }
+        
+        .slide-content p {
+            margin-bottom: 15px;
+        }
+        
+        .slide-content ul, .slide-content ol {
+            margin-left: 30px;
+            margin-bottom: 15px;
+        }
+        
+        .slide-content li {
+            margin-bottom: 8px;
+        }
+        
+        .code-block {
+            background-color: #f8f9fa;
+            border-left: 4px solid var(--secondary-color);
+            padding: 15px;
+            margin: 15px 0;
+            overflow-x: auto;
+            font-family: 'Courier New', Courier, monospace;
+            border-radius: 4px;
+        }
+        
+        .note {
+            background-color: #fff8e1;
+            border-left: 4px solid var(--warning-color);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        .tip {
+            background-color: #e8f5e9;
+            border-left: 4px solid var(--success-color);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        
+        .nav-button {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-button:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+        }
+        
+        .nav-button i {
+            margin-right: 8px;
+        }
+        
+        .index-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .index-card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .index-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+        }
+        
+        .index-card h3 {
+            color: var(--secondary-color);
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+        
+        .index-card p {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        
+        .index-card .icon {
+            font-size: 2rem;
+            color: var(--secondary-color);
+            margin-bottom: 15px;
+        }
+        
+        .floating-nav {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 100;
+        }
+        
+        .floating-nav button {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .floating-nav button:hover {
+            background-color: #2980b9;
+            transform: scale(1.1);
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            header h1 {
+                font-size: 2rem;
+            }
+            
+            .slide-container {
+                padding: 20px;
+            }
+            
+            .slide-title {
+                font-size: 1.7rem;
+            }
+            
+            .navigation {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .floating-nav {
+                bottom: 10px;
+                right: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1><i class="fas fa-chart-bar"></i> Pandas Tutorial</h1>
+            <p>Learn data manipulation with Python's Pandas library</p>
+        </div>
+    </header>
+    
+    <div class="container">
+        <!-- Index Slide -->
+        <div id="index" class="slide-container active">
+            <h2 class="slide-title"><i class="fas fa-list"></i> Tutorial Index</h2>
+            <div class="slide-content">
+                <p>Welcome to the Pandas tutorial! Select a topic to begin learning:</p>
+                
+                <div class="index-container">
+                    <div class="index-card" onclick="showSlide('importing-pandas')">
+                        <div class="icon"><i class="fas fa-download"></i></div>
+                        <h3>Importing Pandas</h3>
+                        <p>How to import and get started with Pandas</p>
+                    </div>
+                    
+                    <div class="index-card" onclick="showSlide('reading-csv')">
+                        <div class="icon"><i class="fas fa-file-csv"></i></div>
+                        <h3>Reading CSV Files</h3>
+                        <p>Loading data from CSV files into DataFrames</p>
+                    </div>
+                    
+                    <div class="index-card" onclick="showSlide('reading-json')">
+                        <div class="icon"><i class="fas fa-file-code"></i></div>
+                        <h3>Reading JSON Files</h3>
+                        <p>Loading data from JSON files into DataFrames</p>
+                    </div>
+                    
+                    <div class="index-card" onclick="showSlide('reading-excel')">
+                        <div class="icon"><i class="fas fa-file-excel"></i></div>
+                        <h3>Reading Excel Files</h3>
+                        <p>Loading data from Excel files into DataFrames</p>
+                    </div>
+                    
+                    <div class="index-card" onclick="showSlide('storing-csv')">
+                        <div class="icon"><i class="fas fa-save"></i></div>
+                        <h3>Storing as CSV</h3>
+                        <p>Saving DataFrames to CSV files</p>
+                    </div>
+                    
+                    <div class="index-card" onclick="showSlide('storing-json')">
+                        <div class="icon"><i class="fas fa-save"></i></div>
+                        <h3>Storing as JSON</h3>
+                        <p>Saving DataFrames to JSON files</p>
+                    </div>
+                    
+                    <div class="index-card" onclick="showSlide('storing-excel')">
+                        <div class="icon"><i class="fas fa-save"></i></div>
+                        <h3>Storing as Excel</h3>
+                        <p>Saving DataFrames to Excel files</p>
+                    </div>
+                    
+                    <div class="index-card" onclick="showSlide('json-orientations')">
+                        <div class="icon"><i class="fas fa-sitemap"></i></div>
+                        <h3>JSON Orientations</h3>
+                        <p>Different JSON formats: records, columns, values</p>
+                    </div>
+                    
+                    <div class="index-card" onclick="showSlide('explore-data')">
+                        <div class="icon"><i class="fas fa-search"></i></div>
+                        <h3>Exploring Data</h3>
+                        <p>Why and how to explore your datasets</p>
+                    </div>
+                    
+                    <div class="index-card" onclick="showSlide('head-tail')">
+                        <div class="icon"><i class="fas fa-arrows-alt-v"></i></div>
+                        <h3>Head & Tail</h3>
+                        <p>Viewing first and last rows of DataFrames</p>
+                    </div>
+                    
+                    <div class="index-card" onclick="showSlide('info-function')">
+                        <div class="icon"><i class="fas fa-info-circle"></i></div>
+                        <h3>Info Function</h3>
+                        <p>Getting summary information about DataFrames</p>
+                    </div>
+                    
+                    <div class="index-card" onclick="showSlide('describe-function')">
+                        <div class="icon"><i class="fas fa-chart-line"></i></div>
+                        <h3>Describe Function</h3>
+                        <p>Generating descriptive statistics</p>
+                    </div>
+                    
+                    <div class="index-card" onclick="showSlide('shape-columns')">
+                        <div class="icon"><i class="fas fa-ruler-combined"></i></div>
+                        <h3>Shape & Columns</h3>
+                        <p>Understanding DataFrame dimensions and columns</p>
+                    </div>
+                    
+                    <div class="index-card" onclick="showSlide('selecting-columns')">
+                        <div class="icon"><i class="fas fa-columns"></i></div>
+                        <h3>Selecting Columns</h3>
+                        <p>How to select specific columns from DataFrames</p>
+                    </div>
+                    
+                    <div class="index-card" onclick="showSlide('filtering-rows')">
+                        <div class="icon"><i class="fas fa-filter"></i></div>
+                        <h3>Filtering Rows</h3>
+                        <p>Filtering DataFrames based on conditions</p>
+                    </div>
+                    
+                    <div class="index-card" onclick="showSlide('series')">
+                        <div class="icon"><i class="fas fa-stream"></i></div>
+                        <h3>Pandas Series</h3>
+                        <p>Understanding and working with Series</p>
+                    </div>
+                    
+                    <div class="index-card" onclick="showSlide('updating-series')">
+                        <div class="icon"><i class="fas fa-edit"></i></div>
+                        <h3>Updating Series</h3>
+                        <p>Different ways to update Series values</p>
+                    </div>
+                    
+                    <div class="index-card" onclick="showSlide('dictionaries')">
+                        <div class="icon"><i class="fas fa-book"></i></div>
+                        <h3>Dictionaries in Pandas</h3>
+                        <p>Using dictionaries with Pandas</p>
+                    </div>
+                    
+                    <div class="index-card" onclick="showSlide('dataframes-dicts')">
+                        <div class="icon"><i class="fas fa-table"></i></div>
+                        <h3>DataFrames & Dictionaries</h3>
+                        <p>Converting between DataFrames and dictionaries</p>
+                    </div>
+                    
+                    <div class="index-card" onclick="showSlide('renaming-columns')">
+                        <div class="icon"><i class="fas fa-i-cursor"></i></div>
+                        <h3>Renaming Columns</h3>
+                        <p>How to rename DataFrame columns</p>
+                    </div>
+                    
+                    <div class="index-card" onclick="showSlide('replacing-values')">
+                        <div class="icon"><i class="fas fa-exchange-alt"></i></div>
+                        <h3>Replacing Values</h3>
+                        <p>Replacing text values with numbers</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Importing Pandas Slide -->
+        <div id="importing-pandas" class="slide-container">
+            <h2 class="slide-title"><i class="fas fa-download"></i> Importing Pandas</h2>
+            <div class="slide-content">
+                <p>Pandas is a powerful data manipulation library for Python. To use it, you first need to import it into your script or notebook.</p>
+                
+                <div class="code-block">
+                    import pandas as pd
+                </div>
+                
+                <p>By convention, Pandas is imported with the alias <code>pd</code>. This makes it easier to reference Pandas functions throughout your code.</p>
+                
+                <div class="tip">
+                    <strong>Tip:</strong> Make sure you have Pandas installed. If not, install it using pip: <code>pip install pandas</code>
+                </div>
+            </div>
+            
+            <div class="navigation">
+                <button class="nav-button" onclick="showSlide('index')">
+                    <i class="fas fa-home"></i> Index
+                </button>
+                <button class="nav-button" onclick="showSlide('reading-csv')">
+                    Next <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Reading CSV Files Slide -->
+        <div id="reading-csv" class="slide-container">
+            <h2 class="slide-title"><i class="fas fa-file-csv"></i> Reading CSV Files</h2>
+            <div class="slide-content">
+                <p>CSV (Comma Separated Values) is one of the most common file formats for storing tabular data. Pandas makes it easy to read CSV files into a DataFrame.</p>
+                
+                <h3>Syntax</h3>
+                <div class="code-block">
+                    pd.read_csv("path/to/your/file.csv")
+                </div>
+                
+                <h3>Example</h3>
+                <div class="code-block">
+                    DF = pd.read_csv("C:/Users/hp/Downloads/customers-100 (1).csv")<br>
+                    print(DF)
+                </div>
+                
+                <div class="note">
+                    <strong>Note:</strong> If you encounter a decode error while reading CSV, JSON, or Excel files, try replacing backslashes with forward slashes or double forward slashes:
+                    <ul>
+                        <li>Use forward slash: <code>C:/Users/hp/Downloads/file.csv</code></li>
+                        <li>Or use double forward slash: <code>C://Users//hp//Downloads//file.csv</code></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="navigation">
+                <button class="nav-button" onclick="showSlide('importing-pandas')">
+                    <i class="fas fa-arrow-left"></i> Previous
+                </button>
+                <button class="nav-button" onclick="showSlide('reading-json')">
+                    Next <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Reading JSON Files Slide -->
+        <div id="reading-json" class="slide-container">
+            <h2 class="slide-title"><i class="fas fa-file-code"></i> Reading JSON Files</h2>
+            <div class="slide-content">
+                <p>JSON (JavaScript Object Notation) is a lightweight data-interchange format that is easy for humans to read and write. Pandas can read JSON files into DataFrames.</p>
+                
+                <h3>Syntax</h3>
+                <div class="code-block">
+                    pd.read_json("path/to/your/file.json")
+                </div>
+                
+                <h3>Example</h3>
+                <div class="code-block">
+                    df = pd.read_json("C:/Users/hp/Downloads/sample2.json")<br>
+                    print(df)
+                </div>
+                
+                <div class="note">
+                    <strong>Note:</strong> The same path formatting rules apply for JSON files as with CSV files. Use forward slashes or double forward slashes to avoid decode errors.
+                </div>
+            </div>
+            
+            <div class="navigation">
+                <button class="nav-button" onclick="showSlide('reading-csv')">
+                    <i class="fas fa-arrow-left"></i> Previous
+                </button>
+                <button class="nav-button" onclick="showSlide('reading-excel')">
+                    Next <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Reading Excel Files Slide -->
+        <div id="reading-excel" class="slide-container">
+            <h2 class="slide-title"><i class="fas fa-file-excel"></i> Reading Excel Files</h2>
+            <div class="slide-content">
+                <p>Excel files are commonly used for storing and analyzing data. Pandas can read Excel files into DataFrames using the <code>read_excel</code> function.</p>
+                
+                <h3>Syntax</h3>
+                <div class="code-block">
+                    pd.read_excel("path/to/your/file.xlsx")
+                </div>
+                
+                <h3>Example</h3>
+                <div class="code-block">
+                    import pandas as pd<br>
+                    df = pd.read_excel("C:/Users/hp/Downloads/Project-Management-Sample-Data.xlsx")<br>
+                    print(df)
+                </div>
+                
+                <div class="note">
+                    <strong>Note:</strong> To read Excel files, you might need to install an additional library: <code>openpyxl</code>. Install it using pip: <code>pip install openpyxl</code>
+                </div>
+            </div>
+            
+            <div class="navigation">
+                <button class="nav-button" onclick="showSlide('reading-json')">
+                    <i class="fas fa-arrow-left"></i> Previous
+                </button>
+                <button class="nav-button" onclick="showSlide('storing-csv')">
+                    Next <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Storing as CSV Slide -->
+        <div id="storing-csv" class="slide-container">
+            <h2 class="slide-title"><i class="fas fa-save"></i> Storing Data as CSV</h2>
+            <div class="slide-content">
+                <p>After processing your data, you might want to save it back to a CSV file. Pandas makes this easy with the <code>to_csv</code> method.</p>
+                
+                <h3>Syntax</h3>
+                <div class="code-block">
+                    dataframe.to_csv("output.csv", index=False)
+                </div>
+                
+                <p>The <code>index=False</code> parameter prevents Pandas from writing row indices to the file.</p>
+                
+                <h3>Example</h3>
+                <div class="code-block">
+                    data = {<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;"Name": ['Ram', 'Shyam', 'Lakshman'],<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;"Class": ['B.tech', 'M.tech', 'P.hd'],<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;"City": ['heart', 'xyz', 'wer']<br>
+                    }<br>
+                    df = pd.DataFrame(data)<br>
+                    print(df)<br>
+                    df.to_csv("output.csv", index=False)
+                </div>
+                
+                <div class="tip">
+                    <strong>Tip:</strong> After running this code, you will find the output.csv file in the same folder where your Python script is located.
+                </div>
+            </div>
+            
+            <div class="navigation">
+                <button class="nav-button" onclick="showSlide('reading-excel')">
+                    <i class="fas fa-arrow-left"></i> Previous
+                </button>
+                <button class="nav-button" onclick="showSlide('storing-json')">
+                    Next <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Storing as JSON Slide -->
+        <div id="storing-json" class="slide-container">
+            <h2 class="slide-title"><i class="fas fa-save"></i> Storing Data as JSON</h2>
+            <div class="slide-content">
+                <p>You can also save your DataFrame as a JSON file using the <code>to_json</code> method. JSON is particularly useful for web applications.</p>
+                
+                <h3>Syntax</h3>
+                <div class="code-block">
+                    dataframe.to_json("output.json", index=False)
+                </div>
+                
+                <p>The <code>index=False</code> parameter prevents Pandas from including row indices in the JSON output.</p>
+                
+                <h3>Example</h3>
+                <div class="code-block">
+                    data1 = {<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;"Name": ['Ram', 'Shyam', 'Lakshman'],<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;"Class": ['B.tech', 'M.tech', 'P.hd'],<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;"City": ['heart', 'xyz', 'wer']<br>
+                    }<br>
+                    df1 = pd.DataFrame(data1)<br>
+                    print(df1)<br>
+                    df1.to_json("output.json", index=False)
+                </div>
+                
+                <div class="tip">
+                    <strong>Tip:</strong> After running this code, you will find the output.json file in the same folder where your Python script is located.
+                </div>
+            </div>
+            
+            <div class="navigation">
+                <button class="nav-button" onclick="showSlide('storing-csv')">
+                    <i class="fas fa-arrow-left"></i> Previous
+                </button>
+                <button class="nav-button" onclick="showSlide('storing-excel')">
+                    Next <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Storing as Excel Slide -->
+        <div id="storing-excel" class="slide-container">
+            <h2 class="slide-title"><i class="fas fa-save"></i> Storing Data as Excel</h2>
+            <div class="slide-content">
+                <p>To save your DataFrame as an Excel file, you can use the <code>to_excel</code> method. This is useful for sharing data with users who prefer Excel.</p>
+                
+                <h3>Syntax</h3>
+                <div class="code-block">
+                    dataframe.to_excel("output.xlsx", index=False)
+                </div>
+                
+                <p>The <code>index=False</code> parameter prevents Pandas from writing row indices to the Excel file.</p>
+                
+                <h3>Example</h3>
+                <div class="code-block">
+                    data2 = {<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;"Name": ['Ram', 'Shyam', 'Lakshman'],<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;"Class": ['B.tech', 'M.tech', 'P.hd'],<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;"City": ['heart', 'xyz', 'wer']<br>
+                    }<br>
+                    df2 = pd.DataFrame(data2)<br>
+                    print(df2)<br>
+                    df2.to_excel("output.xlsx", index=False)
+                </div>
+                
+                <div class="note">
+                    <strong>Note:</strong> To write to Excel files, you need to have <code>openpyxl</code> installed. Install it using pip: <code>pip install openpyxl</code>
+                </div>
+            </div>
+            
+            <div class="navigation">
+                <button class="nav-button" onclick="showSlide('storing-json')">
+                    <i class="fas fa-arrow-left"></i> Previous
+                </button>
+                <button class="nav-button" onclick="showSlide('json-orientations')">
+                    Next <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- JSON Orientations Slide -->
+        <div id="json-orientations" class="slide-container">
+            <h2 class="slide-title"><i class="fas fa-sitemap"></i> JSON Orientations</h2>
+            <div class="slide-content">
+                <p>When converting DataFrames to JSON, you can choose different orientations depending on your use case:</p>
+                
+                <h3>1. Array of Objects (orient='records')</h3>
+                <p>Each object in the array represents a complete row of data.</p>
+                <div class="code-block">
+                    # Create DataFrame<br>
+                    data = {<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;"Name": ['Ram', 'Shyam', 'Lakshman'],<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;"Class": ['B.tech', 'M.tech', 'P.hd'],<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;"City": ['heart', 'xyz', 'wer']<br>
+                    }<br>
+                    df = pd.DataFrame(data)<br><br>
+                    
+                    # Generate Array of Objects JSON<br>
+                    array_of_objects = df.to_json(orient='records', indent=2)<br>
+                    print("Array of Objects:")<br>
+                    print(array_of_objects)
+                </div>
+                
+                <div class="tip">
+                    <strong>Key Points:</strong>
+                    <ul>
+                        <li>Human-friendly: Easy to read (each row is a self-contained record)</li>
+                        <li>API-friendly: Perfect for sending data to web APIs</li>
+                    </ul>
+                </div>
+                
+                <h3>2. Column Oriented (orient='columns' - default)</h3>
+                <p>Groups data by columns (like a dictionary of columns).</p>
+                <div class="code-block">
+                    # Generate Column Oriented JSON<br>
+                    column_oriented = df.to_json(orient='columns', indent=2)<br>
+                    print("\nColumn Oriented:")<br>
+                    print(column_oriented)
+                </div>
+                
+                <div class="tip">
+                    <strong>Key Points:</strong>
+                    <ul>
+                        <li>Column-focused: Easy to access all values in a specific column</li>
+                        <li>Preserves indices: Row numbers are kept as keys</li>
+                    </ul>
+                </div>
+                
+                <h3>3. Value Oriented (orient='values')</h3>
+                <p>A simple array of arrays (like a spreadsheet). No column names or row indices.</p>
+                <div class="code-block">
+                    # Generate Value Oriented JSON<br>
+                    value_oriented = df.to_json(orient='values', indent=2)<br>
+                    print("Value Oriented:")<br>
+                    print(value_oriented)
+                </div>
+                
+                <div class="tip">
+                    <strong>Key Points:</strong>
+                    <ul>
+                        <li>Compact: Smallest file size (no metadata like column names)</li>
+                        <li>Machine-friendly: Ideal for numerical processing</li>
+                    </ul>
+                </div>
+                
+                <h3>Saving Different Formats</h3>
+                <div class="code-block">
+                    # Save each format to separate files<br>
+                    df.to_json("array_of_objects.json", orient='records', indent=2)<br>
+                    df.to_json("column_oriented.json", orient='columns', indent=2)<br>
+                    df.to_json("value_oriented.json", orient='values', indent=2)
+                </div>
+            </div>
+            
+            <div class="navigation">
+                <button class="nav-button" onclick="showSlide('storing-excel')">
+                    <i class="fas fa-arrow-left"></i> Previous
+                </button>
+                <button class="nav-button" onclick="showSlide('explore-data')">
+                    Next <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Exploring Data Slide -->
+        <div id="explore-data" class="slide-container">
+            <h2 class="slide-title"><i class="fas fa-search"></i> Why Explore Data?</h2>
+            <div class="slide-content">
+                <p>Data exploration is a crucial first step in any data analysis or machine learning project. It helps you:</p>
+                
+                <h3>1. Understand the Dataset</h3>
+                <p>Get familiar with the structure of your data:</p>
+                <ul>
+                    <li>Number of rows and columns</li>
+                    <li>Types of data</li>
+                    <li>Names of columns</li>
+                </ul>
+                
+                <h3>2. Identify Problems</h3>
+                <p>Detect potential issues in your data:</p>
+                <ul>
+                    <li>Missing values</li>
+                    <li>Incorrect data</li>
+                    <li>Duplicate entries</li>
+                </ul>
+                
+                <h3>3. Plan Next Steps</h3>
+                <p>Based on your findings, decide on the next steps:</p>
+                <ul>
+                    <li>Cleaning the data</li>
+                    <li>Transforming features</li>
+                    <li>Selecting appropriate analysis techniques</li>
+                </ul>
+                
+                <div class="tip">
+                    <strong>Best Practice:</strong> Always explore your data before diving into complex analysis or modeling. This helps you avoid surprises and ensures your analysis is based on a solid understanding of the data.
+                </div>
+            </div>
+            
+            <div class="navigation">
+                <button class="nav-button" onclick="showSlide('json-orientations')">
+                    <i class="fas fa-arrow-left"></i> Previous
+                </button>
+                <button class="nav-button" onclick="showSlide('head-tail')">
+                    Next <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Head & Tail Slide -->
+        <div id="head-tail" class="slide-container">
+            <h2 class="slide-title"><i class="fas fa-arrows-alt-v"></i> Using head() and tail()</h2>
+            <div class="slide-content">
+                <p>Pandas provides two useful methods for quickly inspecting your data: <code>head()</code> and <code>tail()</code>.</p>
+                
+                <h3>head(n)</h3>
+                <p>Returns the first n rows of a DataFrame. If n is not specified, it returns the first 5 rows.</p>
+                
+                <h3>tail(n)</h3>
+                <p>Returns the last n rows of a DataFrame. If n is not specified, it returns the last 5 rows.</p>
+                
+                <h3>Example</h3>
+                <div class="code-block">
+                    import pandas as pd<br>
+                    df = pd.read_json("C:/Users/hp/Downloads/2.4KB_JSON-File_FreeTestData.json")<br><br>
+                    
+                    # Display first 10 rows<br>
+                    print('Display first 10 rows of the dataframe:')<br>
+                    print(df.head(10))<br><br>
+                    
+                    # Display last 10 rows<br>
+                    print(df.tail(10))<br><br>
+                    
+                    # Display first 5 rows (default)<br>
+                    print(df.head())
+                </div>
+                
+                <div class="tip">
+                    <strong>Tip:</strong> Use <code>head()</code> and <code>tail()</code> to quickly verify that your data has been loaded correctly and to get a sense of how it's organized.
+                </div>
+            </div>
+            
+            <div class="navigation">
+                <button class="nav-button" onclick="showSlide('explore-data')">
+                    <i class="fas fa-arrow-left"></i> Previous
+                </button>
+                <button class="nav-button" onclick="showSlide('info-function')">
+                    Next <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Info Function Slide -->
+        <div id="info-function" class="slide-container">
+            <h2 class="slide-title"><i class="fas fa-info-circle"></i> Using info()</h2>
+            <div class="slide-content">
+                <p>The <code>info()</code> method provides a concise summary of a DataFrame, including:</p>
+                <ul>
+                    <li>Number of rows and columns</li>
+                    <li>Column names</li>
+                    <li>Data types of each column</li>
+                    <li>Number of non-null values in each column</li>
+                    <li>Memory usage of the DataFrame</li>
+                </ul>
+                
+                <h3>Example</h3>
+                <div class="code-block">
+                    import pandas as pd<br>
+                    df = pd.read_json("C:/Users/hp/Downloads/2.4KB_JSON-File_FreeTestData.json")<br><br>
+                    
+                    # Print DataFrame info<br>
+                    print(df.info())
+                </div>
+                
+                <div class="tip">
+                    <strong>Tip:</strong> The <code>info()</code> method is particularly useful for identifying missing data (by comparing the number of non-null values with the total number of rows) and for understanding the data types in your DataFrame.
+                </div>
+            </div>
+            
+            <div class="navigation">
+                <button class="nav-button" onclick="showSlide('head-tail')">
+                    <i class="fas fa-arrow-left"></i> Previous
+                </button>
+                <button class="nav-button" onclick="showSlide('describe-function')">
+                    Next <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Describe Function Slide -->
+        <div id="describe-function" class="slide-container">
+            <h2 class="slide-title"><i class="fas fa-chart-line"></i> Using describe()</h2>
+            <div class="slide-content">
+                <p>The <code>describe()</code> method generates descriptive statistics for numerical columns in a DataFrame.</p>
+                
+                <h3>Example</h3>
+                <div class="code-block">
+                    data = {<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;"name": ['Ram', 'Shyam', 'Lakshman', 'lokesh', 'manish', 'ramu'],<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;"age": [23, 25, 21, 22, 24, 26],<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;"Salary": ['23000', '40000', '89000', 60000, 45000, 67000],<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;"city": ['heart', 'xyz', 'wer', 'abc', 'def', 'ghi'],<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;"Performance Score": [85, 90, 78, 88, 76, 95]<br>
+                    }<br>
+                    df = pd.DataFrame(data)<br>
+                    print('Simple Dataframe:\n')<br>
+                    print(df)<br>
+                    print('\nDescriptive Statistics\n')<br>
+                    print(df.describe())
+                </div>
+                
+                <h3>Understanding the Output</h3>
+                <ul>
+                    <li><strong>count:</strong> Number of non-null values</li>
+                    <li><strong>mean:</strong> Average of the values</li>
+                    <li><strong>std:</strong> Standard deviation (measure of spread)</li>
+                    <li><strong>min:</strong> Minimum value</li>
+                    <li><strong>25%:</strong> First quartile (25% of values are below this)</li>
+                    <li><strong>50%:</strong> Median (middle value)</li>
+                    <li><strong>75%:</strong> Third quartile (75% of values are below this)</li>
+                    <li><strong>max:</strong> Maximum value</li>
+                </ul>
+                
+                <div class="note">
+                    <strong>Note:</strong> The <code>describe()</code> method only includes numerical columns by default. To include all columns, use <code>df.describe(include='all')</code>.
+                </div>
+            </div>
+            
+            <div class="navigation">
+                <button class="nav-button" onclick="showSlide('info-function')">
+                    <i class="fas fa-arrow-left"></i> Previous
+                </button>
+                <button class="nav-button" onclick="showSlide('shape-columns')">
+                    Next <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Shape & Columns Slide -->
+        <div id="shape-columns" class="slide-container">
+            <h2 class="slide-title"><i class="fas fa-ruler-combined"></i> Understanding Shape and Columns</h2>
+            <div class="slide-content">
+                <p>Before analyzing or manipulating your data, it's important to understand its structure. Pandas provides two key attributes for this:</p>
+                
+                <h3>shape</h3>
+                <p>Returns a tuple representing the dimensions of the DataFrame (rows, columns).</p>
+                
+                <h3>columns</h3>
+                <p>Returns the column labels of the DataFrame.</p>
+                
+                <h3>Example</h3>
+                <div class="code-block">
+                    import pandas as pd<br>
+                    data = {<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;"name": ['Ram', 'Shyam', 'Lakshman', 'lokesh', 'manish', 'ramu'],<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;"age": [23, 25, 21, 22, 24, 26],<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;"Salary": ['23000', '40000', '89000', 60000, 45000, 67000],<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;"city": ['heart', 'xyz', 'wer', 'abc', 'def', 'ghi'],<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;"Performance Score": [85, 90, 78, 88, 76, 95]<br>
+                    }<br>
+                    df = pd.DataFrame(data)<br>
+                    print(df)<br>
+                    print(f'Shape of dataframe: {df.shape}')<br>
+                    print(f'Columns of dataframe: {df.columns}')
+                </div>
+                
+                <div class="tip">
+                    <strong>Tip:</strong> Use <code>df.shape</code> to quickly check the size of your dataset, and <code>df.columns</code> to see the available columns for analysis.
+                </div>
+            </div>
+            
+            <div class="navigation">
+                <button class="nav-button" onclick="showSlide('describe-function')">
+                    <i class="fas fa-arrow-left"></i> Previous
+                </button>
+                <button class="nav-button" onclick="showSlide('selecting-columns')">
+                    Next <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Selecting Columns Slide -->
+        <div id="selecting-columns" class="slide-container">
+            <h2 class="slide-title"><i class="fas fa-columns"></i> Selecting Specific Columns</h2>
+            <div class="slide-content">
+                <p>In Pandas, you can select specific columns from a DataFrame for analysis or manipulation.</p>
+                
+                <h3>Single Column</h3>
+                <p>To select a single column, use the column name in square brackets. This returns a Pandas Series.</p>
+                <div class="code-block">
+                    # Select a single column<br>
+                    name_column = df["name"]<br>
+                    print(name_column)
+                </div>
+                
+                <h3>Multiple Columns</h3>
+                <p>To select multiple columns, pass a list of column names. This returns a DataFrame.</p>
+                <div class="code-block">
+                    # Select multiple columns<br>
+                    selected_columns = df[["name", "age"]]<br>
+                    print(selected_columns)
+                </div>
+                
+                <h3>Example</h3>
+                <div class="code-block">
+                    import pandas as pd<br>
+                    data = {<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;"name": ['Ram', 'Shyam', 'Lakshman', 'lokesh', 'manish', 'ramu'],<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;"age": [23, 25, 21, 22, 24, 26],<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;"Salary": ['23000', '40000', '89000', 60000, 45000, 67000],<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;"city": ['heart', 'xyz', 'wer', 'abc', 'def', 'ghi'],<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;"Performance Score": [85, 90, 78, 88, 76, 95]<br>
+                    }<br>
+                    df = pd.DataFrame(data)<br>
+                    print('Original Dataframe:\n')<br>
+                    print(df)<br>
+                    print("\n")<br>
+                    print(df["name"])  # Access specific column<br>
+                    print("\n")<br>
+                    print(df[["name", "age"]])  # Access multiple columns
+                </div>
+                
+                <div class="tip">
+                    <strong>Tip:</strong> When selecting multiple columns, make sure to pass a list of column names (double square brackets).
+                </div>
+            </div>
+            
+            <div class="navigation">
+                <button class="nav-button" onclick="showSlide('shape-columns')">
+                    <i class="fas fa-arrow-left"></i> Previous
+                </button>
+                <button class="nav-button" onclick="showSlide('filtering-rows')">
+                    Next <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Filtering Rows Slide -->
+        <div id="filtering-rows" class="slide-container">
+            <h2 class="slide-title"><i class="fas fa-filter"></i> Filtering Rows</h2>
+            <div class="slide-content">
+                <p>Filtering rows based on conditions is a common operation in data analysis. Pandas provides several ways to do this.</p>
+                
+                <h3>Single Condition</h3>
+                <p>To filter rows based on a single condition, use a boolean expression inside square brackets.</p>
+                <div class="code-block">
+                    # Filter rows where age > 23<br>
+                    filtered_rows = df[df["age"] > 23]<br>
+                    print(filtered_rows)
+                </div>
+                
+                <h3>Multiple Conditions (AND)</h3>
+                <p>To filter rows based on multiple conditions with AND logic, use the <code>&</code> operator.</p>
+                <div class="code-block">
+                    # Filter rows where age > 23 AND Performance Score > 80<br>
+                    filtered_rows = df[(df["age"] > 23) & (df["Performance Score"] > 80)]<br>
+                    print(filtered_rows)
+                </div>
+                
+                <h3>Multiple Conditions (OR)</h3>
+                <p>To filter rows based on multiple conditions with OR logic, use the <code>|</code> operator.</p>
+                <div class="code-block">
+                    # Filter rows where age > 23 OR Performance Score > 80<br>
+                    filtered_rows = df[(df["age"] > 23) | (df["Performance Score"] > 80)]<br>
+                    print(filtered_rows)
+                </div>
+                
+                <h3>Example</h3>
+                <div class="code-block">
+                    import pandas as pd<br>
+                    data = {<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;"name": ['Ram', 'Shyam', 'Lakshman', 'lokesh', 'manish', 'ramu'],<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;"age": [23, 25, 21, 22, 24, 26],<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;"Salary": ['23000', '40000', '89000', 60000, 45000, 67000],<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;"city": ['heart', 'xyz', 'wer', 'abc', 'def', 'ghi'],<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;"Performance Score": [85, 90, 78, 88, 76, 95]<br>
+                    }<br>
+                    df = pd.DataFrame(data)<br>
+                    print('Original Dataframe:\n')<br>
+                    print(df)<br>
+                    print("\n")<br>
+                    print(df[df["age"] > 23])  # Filter rows based on condition<br>
+                    print("\n")<br>
+                    # Select rows based on multiple conditions (AND)<br>
+                    print(df[(df["age"] > 23) & (df["Performance Score"] > 80)])<br>
+                    print("\n")<br>
+                    # Select rows based on multiple conditions (OR)<br>
+                    print(df[(df["age"] > 23) | (df["Performance Score"] > 80)])
+                </div>
+                
+                <div class="note">
+                    <strong>Note:</strong> When using multiple conditions, make sure to wrap each condition in parentheses <code>()</code> and use the bitwise operators <code>&</code> for AND and <code>|</code> for OR.
+                </div>
+            </div>
+            
+            <div class="navigation">
+                <button class="nav-button" onclick="showSlide('selecting-columns')">
+                    <i class="fas fa-arrow-left"></i> Previous
+                </button>
+                <button class="nav-button" onclick="showSlide('series')">
+                    Next <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Series Slide -->
+        <div id="series" class="slide-container">
+            <h2 class="slide-title"><i class="fas fa-stream"></i> What is a Pandas Series?</h2>
+            <div class="slide-content">
+                <p>A Pandas Series is a one-dimensional labeled array capable of holding data of any type (integer, string, float, Python objects, etc.).</p>
+                
+                <h3>Key Characteristics</h3>
+                <ul>
+                    <li>One-dimensional</li>
+                    <li>Heterogeneous data (can hold different types of data)</li>
+                    <li>Size-immutable (after creation, size cannot be changed)</li>
+                    <li>Values can be modified</li>
+                </ul>
+                
+                <h3>Creating a Series</h3>
+                <p>You can create a Series from various data structures:</p>
+                <ul>
+                    <li>List</li>
+                    <li> Tuple</li>
+                    <li>Dictionary</li>
+                    <li>NumPy array</li>
+                    <li>Scalar value</li>
+                    <li>Range</li>
+                </ul>
+                
+                <h3>Example: Creating a Series from Range</h3>
+                <div class="code-block">
+                    import pandas as pd<br>
+                    # Create a Series from range 1 to 20<br>
+                    s = pd.Series(range(1, 21))<br>
+                    print(s)
+                </div>
+                
+                <h3>Example: Creating an Empty Series</h3>
+                <div class="code-block">
+                    # Create an empty Series<br>
+                    empty_series = pd.Series()<br>
+                    print('This is an empty series:')<br>
+                    print(empty_series)
+                </div>
+                
+                <div class="tip">
+                    <strong>Tip:</strong> A Series is similar to a column in a DataFrame. In fact, each column in a DataFrame is a Series.
+                </div>
+            </div>
+            
+            <div class="navigation">
+                <button class="nav-button" onclick="showSlide('filtering-rows')">
+                    <i class="fas fa-arrow-left"></i> Previous
+                </button>
+                <button class="nav-button" onclick="showSlide('updating-series')">
+                    Next <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Updating Series Slide -->
+        <div id="updating-series" class="slide-container">
+            <h2 class="slide-title"><i class="fas fa-edit"></i> Updating Series Values</h2>
+            <div class="slide-content">
+                <p>There are several ways to update values in a Pandas Series:</p>
+                
+                <h3>1. Updating by Index Label</h3>
+                <p>Use the index label to modify a specific value.</p>
+                <div class="code-block">
+                    # Create a sample Series<br>
+                    data = pd.Series([10, 20, 30, 40], index=['a', 'b', 'c', 'd'])<br>
+                    print("Original Series:")<br>
+                    print(data)<br><br>
+                    
+                    # Update value at index 'c' to 99<br>
+                    data['c'] = 99<br>
+                    print("Updated Series:")<br>
+                    print(data)
+                </div>
+                
+                <h3>2. Updating by Position (iloc)</h3>
+                <p>Use <code>.iloc[]</code> to update values by position (0-based index).</p>
+                <div class="code-block">
+                    # Create a sample Series<br>
+                    data = pd.Series([10, 20, 30, 40], index=['a', 'b', 'c', 'd'])<br>
+                    print("Original Series:")<br>
+                    print(data)<br><br>
+                    
+                    # Update value at position 1 to 101<br>
+                    data.iloc[1] = 101<br>
+                    print("Updated Series:")<br>
+                    print(data)
+                </div>
+                
+                <h3>3. Updating Multiple Values with a Condition</h3>
+                <p>Use boolean indexing to update values that meet a condition.</p>
+                <div class="code-block">
+                    # Create a sample Series<br>
+                    data = pd.Series([10, 20, 30, 40], index=['a', 'b', 'c', 'd'])<br>
+                    print("Original Series:")<br>
+                    print(data)<br><br>
+                    
+                    # Update values greater than 20 to 999<br>
+                    data[data > 20] = 999<br>
+                    print("Updated Series:")<br>
+                    print(data)
+                </div>
+                
+                <h3>4. Updating Using Another Series</h3>
+                <p>Use <code>.update()</code> to modify values in-place using another Series (aligns by index).</p>
+                <div class="code-block">
+                    # Create a sample Series<br>
+                    data = pd.Series([10, 20, 30, 40], index=['a', 'b', 'c', 'd'])<br>
+                    print("Original Series:")<br>
+                    print(data)<br><br>
+                    
+                    # Create another Series for updates<br>
+                    updates = pd.Series([111, 222], index=['b', 'd'])<br>
+                    print("Updates Series:")<br>
+                    print(updates)<br><br>
+                    
+                    # Update values using another Series<br>
+                    data.update(updates)<br>
+                    print("Updated Series:")<br>
+                    print(data)
+                </div>
+                
+                <h3>5. Replacing Specific Values</h3>
+                <p>Use <code>.replace()</code> to substitute exact values.</p>
+                <div class="code-block">
+                    # Create a sample Series<br>
+                    data = pd.Series([10, 20, 30, 40], index=['a', 'b', 'c', 'd'])<br>
+                    print("Original Series:")<br>
+                    print(data)<br><br>
+                    
+                    # Replace specific values: 10 to 1000 and 30 to 3000<br>
+                    data.replace({10: 1000, 30: 3000}, inplace=True)<br>
+                    print("Updated Series:")<br>
+                    print(data)
+                </div>
+                
+                <h3>6. Updating Using a Function</h3>
+                <p>Apply a function to update values (e.g., multiply all values by 2).</p>
+                <div class="code-block">
+                    # Create a sample Series<br>
+                    data = pd.Series([10, 20, 30, 40], index=['a', 'b', 'c', 'd'])<br>
+                    print("Original Series:")<br>
+                    print(data)<br><br>
+                    
+                    # Multiply all values by 2<br>
+                    data = data * 2<br>
+                    print("Updated Series:")<br>
+                    print(data)
+                </div>
+                
+                <div class="note">
+                    <strong>Note:</strong> The <code>inplace=True</code> parameter modifies the object directly without creating a copy. It's useful for memory efficiency with large datasets.
+                </div>
+            </div>
+            
+            <div class="navigation">
+                <button class="nav-button" onclick="showSlide('series')">
+                    <i class="fas fa-arrow-left"></i> Previous
+                </button>
+                <button class="nav-button" onclick="showSlide('dictionaries')">
+                    Next <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Dictionaries Slide -->
+        <div id="dictionaries" class="slide-container">
+            <h2 class="slide-title"><i class="fas fa-book"></i> Dictionaries in Pandas</h2>
+            <div class="slide-content">
+                <p>In Pandas, dictionaries are often used to create DataFrames. A dictionary is like a translator between your raw data and Pandas, organizing data with labels and values.</p>
+                
+                <h3>Why Use Dictionaries in Machine Learning?</h3>
+                <ul>
+                    <li>Loading data into Pandas</li>
+                    <li>Preparing data for models</li>
+                    <li>Saving model results</li>
+                </ul>
+                
+                <h3>Creating a DataFrame from a Dictionary</h3>
+                <div class="code-block">
+                    import pandas as pd<br><br>
+                    
+                    # Simple dictionary with our data<br>
+                    data = {<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;'size': [2500, 3000, 1500, 3500],<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;'bedrooms': [3, 4, 2, 5],<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;'price': [500000, 600000, 350000, 750000]<br>
+                    }<br><br>
+                    
+                    # Turn it into a DataFrame (like a table)<br>
+                    df = pd.DataFrame(data)<br>
+                    print('DataFrame created from dictionary:')<br>
+                    print(df)
+                </div>
+                
+                <h3>Turning a DataFrame Back into a Dictionary</h3>
+                <div class="code-block">
+                    # Convert DataFrame back to dictionary<br>
+                    dictionary = df.to_dict('records')<br>
+                    print('Dictionary created from DataFrame:')<br>
+                    print(dictionary)
+                </div>
+                
+                <div class="tip">
+                    <strong>Tip:</strong> The <code>'records'</code> orientation in <code>to_dict()</code> creates a list of dictionaries, where each dictionary represents a row in the DataFrame.
+                </div>
+            </div>
+            
+            <div class="navigation">
+                <button class="nav-button" onclick="showSlide('updating-series')">
+                    <i class="fas fa-arrow-left"></i> Previous
+                </button>
+                <button class="nav-button" onclick="showSlide('dataframes-dicts')">
+                    Next <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- DataFrames & Dictionaries Slide -->
+        <div id="dataframes-dicts" class="slide-container">
+            <h2 class="slide-title"><i class="fas fa-table"></i> DataFrames and Dictionaries</h2>
+            <div class="slide-content">
+                <p>Working with DataFrames and dictionaries is a fundamental part of data manipulation in Pandas.</p>
+                
+                <h3>Renaming Columns</h3>
+                <p>Make column names clearer for your models using the <code>rename()</code> method.</p>
+                <div class="code-block">
+                    import pandas as pd<br><br>
+                    
+                    # Simple dictionary with our data<br>
+                    data = {<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;'size': [2500, 3000, 1500, 3500],<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;'bedrooms': [3, 4, 2, 5],<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;'price': [500000, 600000, 350000, 750000]<br>
+                    }<br><br>
+                    
+                    # Turn it into a DataFrame<br>
+                    df = pd.DataFrame(data)<br>
+                    print('Original DataFrame:')<br>
+                    print(df)<br><br>
+                    
+                    # Rename columns<br>
+                    df = df.rename(columns={<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;'size': 'house_size',<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;'bedrooms': 'bedroom_count'<br>
+                    })<br>
+                    print('DataFrame with renamed columns:')<br>
+                    print(df)
+                </div>
+                
+                <h3>Converting Between DataFrames and Dictionaries</h3>
+                <p>You can easily convert between DataFrames and dictionaries using various methods:</p>
+                <ul>
+                    <li><code>to_dict()</code>: Convert DataFrame to dictionary</li>
+                    <li><code>pd.DataFrame.from_dict()</code>: Create DataFrame from dictionary</li>
+                </ul>
+                
+                <div class="code-block">
+                    # Convert DataFrame to dictionary<br>
+                    dict_from_df = df.to_dict()<br>
+                    print('Dictionary from DataFrame:')<br>
+                    print(dict_from_df)<br><br>
+                    
+                    # Create DataFrame from dictionary<br>
+                    df_from_dict = pd.DataFrame.from_dict(dict_from_df)<br>
+                    print('DataFrame from dictionary:')<br>
+                    print(df_from_dict)
+                </div>
+                
+                <div class="tip">
+                    <strong>Tip:</strong> The <code>to_dict()</code> method has different orientations like 'records', 'list', 'dict', etc. Choose the one that best fits your use case.
+                </div>
+            </div>
+            
+            <div class="navigation">
+                <button class="nav-button" onclick="showSlide('dictionaries')">
+                    <i class="fas fa-arrow-left"></i> Previous
+                </button>
+                <button class="nav-button" onclick="showSlide('renaming-columns')">
+                    Next <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Renaming Columns Slide -->
+        <div id="renaming-columns" class="slide-container">
+            <h2 class="slide-title"><i class="fas fa-i-cursor"></i> Renaming Columns</h2>
+            <div class="slide-content">
+                <p>Renaming columns in a DataFrame is a common operation to make your data more readable and consistent.</p>
+                
+                <h3>Using the rename() Method</h3>
+                <p>The <code>rename()</code> method allows you to rename specific columns by providing a dictionary mapping old names to new names.</p>
+                
+                <h3>Example</h3>
+                <div class="code-block">
+                    import pandas as pd<br><br>
+                    
+                    # Create a DataFrame with unclear column names<br>
+                    data = {<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;'sz': [2500, 3000, 1500, 3500],<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;'bed': [3, 4, 2, 5],<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;'prc': [500000, 600000, 350000, 750000]<br>
+                    }<br>
+                    df = pd.DataFrame(data)<br>
+                    print('Original DataFrame:')<br>
+                    print(df)<br><br>
+                    
+                    # Rename columns to make them clearer<br>
+                    df = df.rename(columns={<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;'sz': 'house_size',<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;'bed': 'bedroom_count',<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;'prc': 'price'<br>
+                    })<br>
+                    print('DataFrame with renamed columns:')<br>
+                    print(df)
+                </div>
+                
+                <h3>Renaming All Columns at Once</h3>
+                <p>You can also rename all columns at once by assigning a new list of column names to the <code>columns</code> attribute.</p>
+                <div class="code-block">
+                    # Create a DataFrame<br>
+                    data = {<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;'A': [2500, 3000, 1500, 3500],<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;'B': [3, 4, 2, 5],<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;'C': [500000, 600000, 350000, 750000]<br>
+                    }<br>
+                    df = pd.DataFrame(data)<br>
+                    print('Original DataFrame:')<br>
+                    print(df)<br><br>
+                    
+                    # Rename all columns<br>
+                    df.columns = ['house_size', 'bedroom_count', 'price']<br>
+                    print('DataFrame with renamed columns:')<br>
+                    print(df)
+                </div>
+                
+                <div class="tip">
+                    <strong>Tip:</strong> Use the <code>inplace=True</code> parameter with the <code>rename()</code> method to modify the DataFrame in place without creating a new one.
+                </div>
+            </div>
+            
+            <div class="navigation">
+                <button class="nav-button" onclick="showSlide('dataframes-dicts')">
+                    <i class="fas fa-arrow-left"></i> Previous
+                </button>
+                <button class="nav-button" onclick="showSlide('replacing-values')">
+                    Next <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Replacing Values Slide -->
+        <div id="replacing-values" class="slide-container">
+            <h2 class="slide-title"><i class="fas fa-exchange-alt"></i> Replacing Text Values with Numbers</h2>
+            <div class="slide-content">
+                <p>Machine learning models prefer numerical data. Here are several ways to replace text values with numbers in Pandas:</p>
+                
+                <h3>1. Using replace()</h3>
+                <p>The <code>replace()</code> method can be used with a dictionary mapping text values to numbers.</p>
+                <div class="code-block">
+                    import pandas as pd<br><br>
+                    
+                    # Create a DataFrame with text values<br>
+                    data = {<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;"name": ['Ram', 'Shyam', 'Lakshman', 'lokesh', 'manish', 'ramu'],<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;"age": [23, 25, 21, 22, 24, 26],<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;"Salary": ['23000', '40000', '89000', 60000, 45000, 67000],<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;"city": ['heart', 'xyz', 'wer', 'abc', 'def', 'ghi'],<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;"Performance Score": [85, 90, 78, 88, 76, 95]<br>
+                    }<br>
+                    df = pd.DataFrame(data)<br>
+                    print('Original DataFrame:')<br>
+                    print(df)<br><br>
+                    
+                    # Define mapping dictionary<br>
+                    city_mapping = {'heart': 0, 'xyz': 1, 'wer': 2, 'abc': 3, 'def': 4, 'ghi': 5}<br><br>
+                    
+                    # Replace text categories with numbers<br>
+                    df['New_city'] = df["city"].replace(city_mapping)<br>
+                    print('DataFrame after replacing text categories with numbers:')<br>
+                    print(df)
+                </div>
+                
+                <h3>2. Using map() with a Dictionary</h3>
+                <p>The <code>map()</code> method can also be used with a dictionary to map text values to numbers.</p>
+                <div class="code-block">
+                    # Define mapping dictionary<br>
+                    city_mapping = {'heart': 0, 'xyz': 1, 'wer': 2, 'abc': 3, 'def': 4, 'ghi': 5}<br><br>
+                    
+                    # Apply mapping to 'city' column<br>
+                    df['New_city'] = df['city'].map(city_mapping)<br>
+                    print('DataFrame after mapping text categories to numbers:')<br>
+                    print(df)
+                </div>
+                
+                <h3>3. Using pd.factorize()</h3>
+                <p>The <code>pd.factorize()</code> function automatically assigns numbers based on the order of appearance.</p>
+                <div class="code-block">
+                    # Factorize 'city' column<br>
+                    df['New_city'] = pd.factorize(df['city'])[0]<br>
+                    print('DataFrame after factorizing city column:')<br>
+                    print(df)
+                </div>
+                
+                <div class="tip">
+                    <strong>Tip:</strong> The <code>pd.factorize()</code> method is useful when you don't want to manually create a mapping dictionary. It assigns numbers based on the order of appearance in the column.
+                </div>
+                
+                <div class="note">
+                    <strong>Note:</strong> When replacing text values with numbers, consider whether the numbers have an inherent order (ordinal data) or are just categories (nominal data). This will affect which machine learning algorithms are appropriate for your data.
+                </div>
+            </div>
+            
+            <div class="navigation">
+                <button class="nav-button" onclick="showSlide('renaming-columns')">
+                    <i class="fas fa-arrow-left"></i> Previous
+                </button>
+                <button class="nav-button" onclick="showSlide('index')">
+                    <i class="fas fa-home"></i> Index
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Floating Navigation -->
+    <div class="floating-nav">
+        <button onclick="showSlide('index')" title="Go to Index">
+            <i class="fas fa-home"></i>
+        </button>
+        <button onclick="previousSlide()" title="Previous Slide">
+            <i class="fas fa-arrow-left"></i>
+        </button>
+        <button onclick="nextSlide()" title="Next Slide">
+            <i class="fas fa-arrow-right"></i>
+        </button>
+    </div>
+    
+    <script>
+        // Get all slides
+        const slides = document.querySelectorAll('.slide-container');
+        const slideIds = Array.from(slides).map(slide => slide.id);
+        let currentSlideIndex = 0;
+        
+        // Function to show a specific slide
+        function showSlide(slideId) {
+            // Hide all slides
+            slides.forEach(slide => {
+                slide.classList.remove('active');
+            });
+            
+            // Show the selected slide
+            const selectedSlide = document.getElementById(slideId);
+            if (selectedSlide) {
+                selectedSlide.classList.add('active');
+                currentSlideIndex = slideIds.indexOf(slideId);
+            }
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+        
+        // Function to go to the next slide
+        function nextSlide() {
+            if (currentSlideIndex < slideIds.length - 1) {
+                showSlide(slideIds[currentSlideIndex + 1]);
+            }
+        }
+        
+        // Function to go to the previous slide
+        function previousSlide() {
+            if (currentSlideIndex > 0) {
+                showSlide(slideIds[currentSlideIndex - 1]);
+            }
+        }
+        
+        // Keyboard navigation
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowRight') {
+                nextSlide();
+            } else if (event.key === 'ArrowLeft') {
+                previousSlide();
+            } else if (event.key === 'Home') {
+                showSlide('index');
+            }
+        });
+    </script>
+</body>
+</html>
